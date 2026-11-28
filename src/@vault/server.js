@@ -434,17 +434,14 @@ const PageFMSchema = z.object({
  */
 const vaultFiles = Object.fromEntries(
   Object.entries(
-    // `base` because parent-relative patterns match nothing:
-    // https://github.com/vercel/next.js/issues/95496
     // No `import: 'default'`; it yields `undefined` with `eager`.
-    import.meta.glob('**/*.md', {
-      base: '../../vault',
+    import.meta.glob('../../vault/**/*.md', {
       query: '?raw',
       eager: true,
     }),
   ).map(([key, mod]) => [
-    // Keys are relative to `base`, e.g. `./_data/menu.md`.
-    key.replace(/^\.\//, 'vault/'),
+    // Keys are relative to this file, e.g. `../../vault/_data/menu.md`.
+    key.replace(/^(\.\.\/)+/, ''),
     /** @type {{ default: string }} */ (mod).default,
   ]),
 );
