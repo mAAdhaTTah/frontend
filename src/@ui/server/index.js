@@ -47,11 +47,6 @@ export const getImageInfo = async src => {
     const res = await fetch(src, {
       cache: 'no-store',
     });
-    // Check before decoding: an error body (e.g. a 429 from GitHub's
-    // og:image service) otherwise reaches sharp as an opaque "unsupported
-    // image format". Throwing also keeps the failure out of the cache.
-    // Content-Type isn't checked because static.jamesdigioia.com serves
-    // images as application/octet-stream.
     if (!res.ok) {
       throw new Error(`Failed to fetch image ${src}: ${res.status}`);
     }
