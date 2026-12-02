@@ -72,7 +72,7 @@ The `@vault/` module handles vault/notes routing separately.
 
 ### Link Metadata
 
-Link pages (`frontmatter.link`) display an embedded image fetched via `open-graph-scraper` in the `Embed` component in `src/@vault/page.js`. It throws on scraper error (caught by the `ErrorBoundary`) and returns `null` if no `og:image` is present.
+Link pages (`frontmatter.link`) display an embedded image fetched via `open-graph-scraper` in the `Embed` component in `src/@vault/page.js`. It returns `null` if no `og:image` is present or if scraping or fetching the image fails. Errors must be caught inside `Embed`: the surrounding `ErrorBoundary` does not catch errors during static prerendering, so a throw there fails the build. `getImageInfo` in `src/@ui/server/index.js` throws on a non-OK response rather than passing the body to `plaiceholder`.
 
 ### Key Config Notes
 

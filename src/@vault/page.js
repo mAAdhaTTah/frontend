@@ -1,10 +1,11 @@
 import cc from 'classcat';
+import { unstable_rethrow } from 'next/navigation';
 import ogs from 'open-graph-scraper';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { EmbedError } from './EmbedFallback';
 import { Main } from '@ui/box';
-import { ServerImage } from '@ui/server';
+import { getImageInfo, ServerImage } from '@ui/server';
 import { Heading, Link } from '@ui/typography';
 import EntryMeta, { dateDateTimeDisplay } from '@ui/components/EntryMeta';
 import { Ul, Li } from '@ui/atoms';
@@ -12,14 +13,24 @@ import { Talk } from '@ui/components';
 import { SlideLayout } from '@ui/talks';
 import { compileTalk } from '@vault/talks';
 
+// The embed image is decoration from a third party, so any failure renders
+// nothing. The ErrorBoundary around it does not catch errors during static
+// prerendering, where a throw here fails the whole build.
 const Embed = async ({ url }) => {
-  const { result, error } = await ogs({ url });
-
-  if (error) throw error;
-
-  const imageUrl = result.ogImage?.[0]?.url;
-
-  if (!imageUrl) return null;
+  let imageUrl;
+  try {
+    const { result } = await ogs({ url });
+    imageUrl = result.ogImage?.[0]?.url;
+    if (!imageUrl) return null;
+    // Resolve the cached image info here, where it can be caught, so
+    // ServerImage below reads the cached entry instead of refetching.
+    await getImageInfo(imageUrl);
+  } catch (error) {
+    // Let Next's own control-flow errors (e.g. prerender aborts) through.
+    unstable_rethrow(error);
+    console.error(`Failed to load embed for ${url}`, error);
+    return null;
+  }
 
   return (
     <div>
