@@ -27,7 +27,7 @@ const TweetPage = async ({ id }) => {
   }
 };
 
-export const getImageInfo = async src => {
+const getImageInfo = async src => {
   'use cache';
   cacheLife('max');
 

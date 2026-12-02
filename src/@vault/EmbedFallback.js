@@ -1,9 +1,9 @@
 'use client';
 
-export const EmbedError = ({ error }) => {
+export const EmbedError = () => {
   return (
     <div className="font-ovo text-xl font-bold">
-      Error loading embed: {error.message}
+      Couldn't load link preview.
     </div>
   );
 };
