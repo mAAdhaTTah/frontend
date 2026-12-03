@@ -1,4 +1,5 @@
 import cc from 'classcat';
+import { cacheLife } from 'next/cache';
 import { connection } from 'next/server';
 import ogs from 'open-graph-scraper';
 import { Suspense } from 'react';
@@ -13,11 +14,17 @@ import { Talk } from '@ui/components';
 import { SlideLayout } from '@ui/talks';
 import { compileTalk } from '@vault/talks';
 
+const getOgImageUrl = async url => {
+  'use cache';
+  cacheLife('days');
+  const { result } = await ogs({ url });
+  return result.ogImage?.[0]?.url ?? null;
+};
+
 const Embed = async ({ url }) => {
   // ogs bypasses Next's fetch tracking, so opt out of prerendering explicitly.
   await connection();
-  const { result } = await ogs({ url });
-  const imageUrl = result.ogImage?.[0]?.url;
+  const imageUrl = await getOgImageUrl(url);
 
   if (!imageUrl) return null;
 
