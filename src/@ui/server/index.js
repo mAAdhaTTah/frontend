@@ -47,6 +47,9 @@ const getImageInfo = async src => {
     const res = await fetch(src, {
       cache: 'no-store',
     });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch image ${src}: ${res.status}`);
+    }
     const buffer = Buffer.from(await res.arrayBuffer());
     const {
       base64,

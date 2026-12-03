@@ -72,7 +72,7 @@ The `@vault/` module handles vault/notes routing separately.
 
 ### Link Metadata
 
-Link pages (`frontmatter.link`) display an embedded image fetched via `open-graph-scraper` in the `Embed` component in `src/@vault/page.js`. It throws on scraper error (caught by the `ErrorBoundary`) and returns `null` if no `og:image` is present.
+Link pages (`frontmatter.link`) display an embedded image fetched via `open-graph-scraper` in the `Embed` component in `src/@vault/page.js`. `Embed` calls `connection()` so it only runs at request time: `open-graph-scraper` uses `undici` directly, so Next can't tell it's dynamic, and an error during prerendering fails the build even inside an `ErrorBoundary`. At request time, errors reach the `ErrorBoundary`, which renders a fixed message. It returns `null` if no `og:image` is present.
 
 ### Key Config Notes
 
